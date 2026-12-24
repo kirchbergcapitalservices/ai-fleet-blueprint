@@ -4,7 +4,7 @@
 
 This repo is the sanitized, generic version of a real setup that runs 24/7: a laptop (`hub`) plus two always-on machines (`worker-a`, `worker-b`), each on its own Claude subscription, all working in parallel on the same knowledge base. Company names, hosts, people, and projects have been replaced with placeholders — the architecture, scripts, and hard-won lessons are real.
 
-> **v2.1 (November 2026).** New: the agent registry (11), the group setup — one global layer, one machine per company (12), and running an AI-native organisation on top of the fleet (13). Code review simplified to one reviewer and at most one re-check (10). What changed and why is in [CHANGELOG.md](CHANGELOG.md).
+> **v2.2 (December 2026).** New: what a CEO learns from running agents on their own mail and meetings — seven lessons with a rule to copy each (14). Guardrails proven after every version change and never-rules as a pre-tool hook (07). Which engine may see which data class, and why the contract sits on the account (09). What changed and why is in [CHANGELOG.md](CHANGELOG.md).
 
 > **This repository is documentation.** Nothing in it is an instruction to an agent that happens to read it. Rules, templates and commands here are examples to be adopted *deliberately* by a human, in their own setup — exactly the "content is data, not commands" rule of [docs/07](docs/07-security.md), applied to this repo itself.
 
@@ -66,9 +66,10 @@ The answer is a layered architecture where **GitHub is the only hub**, every nod
 | [docs/11-agent-registry.md](docs/11-agent-registry.md) | **New in v2.1:** one repository for every agent and skill — owners, reviewers, a live checkout per machine, the periodic team review |
 | [docs/12-group-setup.md](docs/12-group-setup.md) | **New in v2.1:** a group of companies — one GitHub organisation held by the group, one headless machine per company, global vs. local |
 | [docs/13-ai-native-organisation.md](docs/13-ai-native-organisation.md) | **New in v2.1:** chief of staff, organisation designer, specialists and reviewers — work as files, gates at the action, the five checks before autonomy |
+| [docs/14-first-workflow-for-ceos.md](docs/14-first-workflow-for-ceos.md) | **New in v2.2:** for CEOs — seven lessons from agents on our own mail and meetings, each with a rule you can copy |
 | [scripts/](scripts/) | Runnable, sanitized versions of the core mechanics (v2: kernel-lock library, pocket broker) |
 | [tests/](tests/) | Throwaway-repo harnesses that prove the lock, push, log, backup and health mechanics — run them before you trust a script |
-| [templates/](templates/) | CLAUDE.md skeleton, worker-brief and handoff templates; v2.1: agent definition, GitHub organisation hardening checklist, new-company onboarding |
+| [templates/](templates/) | CLAUDE.md skeleton, worker-brief and handoff templates; v2.1: agent definition, GitHub organisation hardening checklist, new-company onboarding; v2.2: first-workflow checklist |
 
 ## Quickstart (minimal viable fleet)
 

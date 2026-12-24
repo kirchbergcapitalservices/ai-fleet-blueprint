@@ -26,6 +26,7 @@ story; here it is written down as mechanics. This page maps what you saw to wher
 | "Where do all the agents live, and how does a new machine get them?" | [11 — Agent registry](11-agent-registry.md): one repository, owners and reviewers, a live checkout per machine, the weekly team review |
 | "We are a group of companies with separate IT — how would this work for us?" | [12 — Group setup](12-group-setup.md): one GitHub organisation held by the group, one headless machine per company, global vs. local |
 | "I built a chief of staff and some specialists in chat — how do I make it run without me?" | [13 — AI-native organisation](13-ai-native-organisation.md): work as files, a reviewer for every author, gates at the action, the five checks before autonomy |
+| "I run a company, not an IT department — what goes wrong when agents work on my mail and meetings?" | [14 — What a CEO learns from running agents on their own mail and meetings](14-first-workflow-for-ceos.md): seven lessons from our own incidents, each with one rule to copy |
 
 ## How to use the scripts
 

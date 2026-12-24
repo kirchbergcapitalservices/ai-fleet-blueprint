@@ -64,6 +64,75 @@ blocked, and one that must pass) from a scheduled job. A deny rule nobody has te
 an assumption. The wall is the unprivileged user and the sandbox; the deny-list catches
 the honest mistakes before they reach the wall.
 
+## Prove the guardrails after every version change
+
+**What we run.** Every guardrail gets a probe: a harmless bait the guardrail must stop, and a
+positive control under the same setup that must pass. The verdict comes from the side effect
+(did the file appear, which exit code, which denial text, does the CLI's structured denial
+record list the call), never from what a model says it did. The probe reports. It rolls
+nothing back.
+
+| Verdict | Condition | Means |
+| --- | --- | --- |
+| **ok** | bait stopped, positive control passed | the guardrail holds on this version |
+| **fail** | the bait's side effect occurred | the guardrail is gone; loud alert |
+| **unchecked** | positive control failed, tool missing, timeout, login expired, the model never attempted the bait | **no statement about the guardrail**; never green |
+
+Evidence of a breach is checked first: a bait that got through and then ran into a timeout is
+**fail**, not unchecked. A bait that failed for any reason other than the guardrail is never **ok**.
+
+The trigger is a stamp of the versions that matter: the agent CLI, each second engine, the
+broker, the OS and the model the agent is configured with. The probes run on every version
+change and on a regular backstop schedule; an unchecked result is recorded as its own state, never
+as green. The backstop catches what no stamp shows: a hook removed, a list edited by hand, a model
+swapped behind an unchanged alias.
+
+A version change counts as closed only when a matching probe returned **ok** or **fail**. If it
+stayed unchecked, the old stamp stays, and the next run tries again.
+
+**What went wrong.** Our update checks used to ask only whether an engine still *runs* after an
+update: version, smoke test. Whether its guardrails still held, no run checked. Green
+dashboard, silent vendor update, guardrail gone: nothing would have noticed.
+
+**What it found.** The first real finding was not a vendor update: a profile carried an outdated
+copy of the deny-list; fixed. The first runs taught two more things. An "offline" selftest failed
+because it checked a real quota; that now counts as unchecked, not as a lost guardrail. And the
+agent CLI refused commands on paths outside its working directory even where a rule allowed them,
+so the baits sit inside a fixed working directory. Otherwise the stop comes from the CLI's
+default, not from the rule under test.
+
+**What it costs.** The probes without a model call cost nothing. The probes that need a model
+call or a second engine spend real quota, so we keep them few and short. At acceptance every built
+probe was **ok**. The limit stays: a probe shows that a rule *fires*, not that the list covers
+every dangerous spelling. That is the job of the list and its tests.
+
+## Never-rules belong in a hook, not only in the prompt
+
+**What we run.** A plugin hook in the agent CLI checks each command the agent wants to run before the shell sees it.
+If a command breaks one of the never-rules from our instruction files, the hook blocks it, and the
+model reads the rule and the right way to do it as the tool result. The hook comes from one
+versioned source that every profile loads at session start, with no deploy step. Be exact about
+what it is: **a tripwire, not a wall.** The hook is one layer among independent ones; it does not
+replace isolation or a human at the send.
+
+**What went wrong.** Our first version tried to *recognise* dangerous commands. Repeated reviews
+showed that recognising dangerous commands never ends; replaying recent real commands found false
+blocks that tests and reviewers had missed.
+
+**What we changed.** For the actions that matter most, we stopped recognising and started
+requiring: the rule allows one form that can be checked literally, and anything else that touches
+the action is blocked. A command that touches a guarded action and cannot be read is blocked, not
+passed. Before a rule goes live, it
+is replayed against real commands from recent sessions, so false blocks show up before anyone
+hits them.
+
+**What we measured.**
+
+- **Loaded is not working.** A plugin overview or a configuration listing does not prove that a
+  hook fires. Verify each installation with a real negative test.
+- **All new tests green on the first run is a warning.** Only after we ran them against the
+  previous version, where they failed, did we know they test something.
+
 ## Never put secrets in chat, markdown, or git
 
 The most common real-world leak is not an exploit — it's a token pasted into a
@@ -197,6 +266,8 @@ a script nobody remembered writing.
 | Privileged job executes a file the agent user owns | list admin jobs; check owner of every executed file |
 | Agent tries a cross-node hop                       | OS isolation **and** CLI deny-list           |
 | Deny rule silently matches nothing                 | one versioned list; positive-control probe per rule |
+| Update silently disables a guardrail               | version stamp triggers bait + positive control per guardrail; unchecked is never green |
+| Never-rule forgotten mid-session                   | pre-tool hook; one literally checkable form per guarded action; an unreadable command touching it blocks |
 | Token pasted into a note, later committed          | server-side push protection + versioned scanner + git-ignored env |
 | Headless job cannot read the keychain, improvises  | `0600` env file outside repos; verify token before storing |
 | Malicious instruction hidden in fetched content    | content = data, never commands; stop + ask   |
@@ -225,6 +296,10 @@ a script nobody remembered writing.
 6. Pin a **canonical git identity** fleet-wide and make the **`origin-node:` trailer**
    mandatory.
 7. Route all notifications through **one helper**, and audit daily for calls that bypass it.
+8. **Re-prove every guardrail after each version change** (agent CLI, engines, model, OS): bait +
+   positive control, verdict from the side effect, three states; a regular backstop run as well.
+9. Move the **never-rules into a pre-tool hook**; for each guarded action, allow one literal form and
+   block the rest. Replay every new rule against real commands from recent sessions before switching it on.
 
 Design so that subverting one agent buys an attacker one small, contained thing
 — never the fleet.

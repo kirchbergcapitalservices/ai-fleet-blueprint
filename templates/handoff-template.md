@@ -14,6 +14,15 @@ tags: [handoff, operations]
 > a new session (or a rebuilt machine) reads THIS first and knows how to behave.
 > Header format: the same YAML front matter as every wiki article ([docs/02](../docs/02-llm-wiki.md)).
 
+## Start prompt — keep current, copy it into the next session
+
+```text
+Thread <thread>: pull first, then read <assignment> (goal, tasks, rules) and <state file> (where we are).
+Next step: <one concrete step>.
+Thread rules: <the thread's own rules, verbatim>
+Human gates: <what only a person decides>. Stop when the goal in <assignment> is reached.
+```
+
 ## Who <node> is
 - Host `<hostname>`, worker user `<user>` (no sudo). Admin user `<admin-user>`: runs the jobs
   listed under *Privileged jobs* through a narrow root-owned wrapper — **never** "deploys only"

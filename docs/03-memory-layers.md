@@ -143,7 +143,7 @@ agent's good intentions:
 |---|---|
 | 1 | The hook blocks exactly once and hands the agent a fixed task: *write the checkpoint now, start nothing new.* |
 | 2 | Wiki articles and the append-only log are brought up to date first — durable truth before anything else |
-| 3 | A **handoff note** (`.handoff.md` — the template is in [templates/handoff-template.md](../templates/handoff-template.md)) is written: what was being done, what is decided, what is open, where the evidence is, which background jobs are still running |
+| 3 | A **handoff note** (`.handoff.md` — the template is in [templates/handoff-template.md](../templates/handoff-template.md)) is written: what was being done, what is decided, what is open, where the evidence is, which background jobs are still running. It is the thread's **state file** (one per thread), and the session's last answer ends with exactly one **copy-ready start-prompt block** taken from it: which assignment and state file to read, pull first, the next step, the thread's own rules, stop when the goal is reached ([example](14-first-workflow-for-ceos.md#6--sessions-end-knowledge-does-not)) |
 | 4 | Commit + push. One line to the human. **Nothing new begins in this session.** |
 | ≥ 92 % | Emergency mode: only the handoff note and the push |
 | < 80 % | **Silence.** No warnings at 60 %, no nagging — an early warning trains the agent to ignore the real one |

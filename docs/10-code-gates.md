@@ -60,7 +60,7 @@ reviewed-by-second-model <sha12>, run <run-id>, verdict <OK|BLOCK>, note <free t
 |---|---|
 | comment, not PR body | a watcher script reads comments and reviews; the body can be edited silently |
 | verdict bound to `sha12` | a review of an older head is not a review |
-| `BLOCK` must say for each P1: *pre-existing* (reproduced on the merge-base) or *introduced* | a pre-existing defect gets a follow-up task; an introduced one blocks; making a pre-existing defect newly reachable counts as introduced |
+| `BLOCK` must say for each P1: *pre-existing* (reproduced on the merge-base) or *introduced* | a pre-existing defect does not block and creates no follow-up task (it goes into the PR description, see v2.1); an introduced one blocks; making a pre-existing defect newly reachable counts as introduced |
 | a bot's auto-review did not count (until v2.1) | the gate was a *deliberate* run by the reviewer node with the full repo context — since v2.1 the bot, bound to the head commit, is the first reviewer |
 | docs-only PRs skip this gate | README, wiki text, comments without code |
 

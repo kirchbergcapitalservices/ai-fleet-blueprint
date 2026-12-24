@@ -1,5 +1,29 @@
 # Changelog
 
+## v2.2 — December 2026
+
+Written only from what we run and what went wrong on the way. Every lesson is stated as a
+principle; operational details of our own setup stay out on purpose.
+
+### New
+
+- **docs/14 — What a CEO learns from running agents on their own mail and meetings.** Seven
+  lessons (sendable drafts, only promises actually made, the calendar decides who was in the room,
+  one contact in two matters, measure instead of estimate, sessions end but knowledge does not,
+  instructions age), each with a rule to copy. **Template:** first-workflow checklist.
+
+### Changed
+
+- **docs/07 — Security.** Prove every guardrail after each version change: bait plus positive
+  control, verdict from the side effect, unchecked is never green. Never-rules belong in a
+  pre-tool hook, not only in the prompt: one literally checkable form per guarded action.
+- **docs/09 — Second-engine broker.** An engine between in-house and external; personal data as
+  a second axis; confidential questions never go to the open web; the contract sits on the
+  account, not on the tool; ask the contract questions of your primary CLI too. Lesson 12: a
+  deny-list in a sandbox profile cannot be complete.
+- **docs/10:** pre-existing findings do not create follow-up tasks (aligned within the chapter).
+- **docs/03, docs/00:** handoff note with a ready-to-paste start prompt; reading path for CEOs.
+
 ## v2.1 — November 2026
 
 Two questions follow as soon as one person's setup works: *how does a set of agents in chat

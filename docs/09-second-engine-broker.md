@@ -68,7 +68,7 @@ node. Say so in your docs.
 | --- | --- | --- |
 | `public` | always | published material, generic questions |
 | `internal` | a taxonomy file exists and is valid | your own notes, non-sensitive business context |
-| `confidential` | the taxonomy lists **this engine** as `"in-house"` | client material, unpublished work, personal data |
+| `confidential` | the taxonomy lists **this engine** as `"in-house"` (one engine between in-house and external has extra conditions in code, see below) | client material, unpublished work, personal data |
 
 The taxonomy is one small file (`~/.config/fleet-broker/taxonomy.json`,
 `{"engine": "in-house" | "external"}`). Rules:
@@ -112,7 +112,111 @@ good the model is.
 | a local model | in-house by construction (no third party involved) |
 
 The taxonomy file is where that decision lives. A human makes it, it is
-versioned, and the broker only reads it.
+versioned, and the broker only reads it. Code may pin an engine as external — stricter than the
+file, never looser.
+
+## Graduated release: one engine between in-house and external
+
+**What we run.** Our taxonomy still answers one question per engine: contract or not. A second
+engine arrived whose business contract we accepted for confidential material, but not on the same
+terms as our primary CLI. We did not add a third taxonomy value. The taxonomy lists that engine as
+in-house, and the broker adds conditions for this one engine. Each condition changes only after a
+human decision and a reviewed pull request; where a condition is a constant in the broker, that
+pull request also flips the selftest's expectation for it.
+
+| Condition | What happens |
+| --- | --- |
+| **Personal-data statement** | a confidential run on this engine states whether it holds personal data. Without that statement it does not start. The statement is logged with the run |
+| **With personal data: the contract account** | in addition, a current check that the run uses the account bound to the contract |
+| **Empty lane only** | no working directory for this engine. Documents go into the prompt, where the content check sees them |
+| **Confidential never goes to the open web** | see the next table |
+
+We also use this engine only next to an engine we already trust, never as the only reviewer.
+
+| Engine | How a confidential run stays off the network | What you see |
+| --- | --- | --- |
+| in-house, network-free by construction (no network in its sandbox, all tools off) | nothing to switch. The selftest measures it with a network probe | a requested no-network policy is logged as *implicit* |
+| the engine in between, which has web tools | the broker sets its no-network policy itself. The caller cannot leave it out | the policy logged as *enforced*, apart from what the caller asked for |
+| external | never gets confidential, whatever the taxonomy file says | refused before the start |
+| any engine asked for a policy it cannot apply | never silently ignored | refused as an invalid call |
+| an in-house engine started with its research profile, which has network | that profile is for lower classes only | refused as an invalid call |
+
+Web research gets only material released for it. Non-public personal data (transcripts, CRM
+records) is confidential by our rule, so it never goes to the web.
+
+The model counts too, not only the engine. For an engine whose vendor also ships preview models,
+confidential material or personal data may only reach models on an allowlist in code: a preview model of the same
+vendor can fall under other terms than the generally available one. If the effective model cannot
+be determined, it counts as not allowed.
+
+**What went wrong.**
+
+- **A network-free engine was asked for sources.** It could not look anything up and answered
+  anyway, with wrong Class-A claims, and nothing flagged it.
+- **The rule existed only in prose.** In the first version of the release, the engine in between
+  ran confidential questions with its web tools on, because they are on by default. The reviewing
+  node blocked the merge with a P1: the other in-house engines are network-free by construction,
+  and "confidential never goes to the open web" was written down, but no code enforced it for this
+  one.
+- **Personal data came as a second step.** The first release covered confidential material
+  *without* personal data. Personal data followed after a separate human decision, with the
+  account check.
+- **Network-free runs that "completed" empty.** A confidential run reported success but held only
+  an announcement of what the model was about to do, no result. The model had spent its turns on
+  tool calls that were blocked. More turns did not help.
+
+**What we changed.**
+
+- Sources and completeness are checked independently of technical success.
+- The broker sets the no-network policy itself and logs it as enforced.
+- The personal-data statement is required and logged. Personal data also needs the account check.
+
+**What we learned.** A run that reports success is not yet a result: check completeness and
+sources independently of the exit code. Network-free engines are useful for summaries and second
+opinions on supplied material, not for research.
+
+## The contract sits on the account
+
+**What we run.** The contract sits on the account, not on the tool. We check it per account; the
+data class decides what may be processed. Where the same tool can run under more than one account,
+the class overrules any other routing: a request that would put confidential material or personal
+data on an account without the contract is **refused**, not moved.
+
+A tool outside the broker that asks which account to use keeps its own content check, because the
+answer does not judge the content. With personal data or an unclear class it does not start and
+reports back to its caller. It never forwards the request on its own and never goes around the
+broker.
+
+**What went wrong.** A change of account can change the terms for the same tool without any change
+in code.
+
+**What we changed.** Code first, account second. Before a tool moves to an account without the
+contract, a reviewed change marks it external in code (never confidential, no working directory,
+whatever the taxonomy file says), and the account changes after the merge.
+
+**What it cost.** One rule in the broker, rolled out to every node with the normal broker deploy.
+No per-node or environment override.
+
+## Check the contract of your primary CLI too
+
+**What we run.** "The contract is the boundary" applies to the primary CLI as well, and it sees
+more than any second engine. We ask it the same questions, account by account, and write down the
+answer, the date and who decided.
+
+| What we check | What we learned |
+| --- | --- |
+| consumer plan, or a business, team or enterprise agreement, per account | the plan decides which terms apply to your inputs |
+| a data-processing agreement covering these accounts | it sets the vendor's role for personal data |
+| "no training on inputs": a contract term or a setting? | a setting can change; if it is only a setting, a person checks it in each account and records when |
+| zero data retention for this product and model | offers can exclude products and models |
+| how long inputs are kept, and the exceptions (feedback, flagged content) | your own retention is only as short as the vendor's |
+| every machine and user account that is logged in, and to which plan | lists drift; only a look at each machine shows every logged-in store |
+| who decided, when, and where it is written | a human decision, versioned, like the taxonomy |
+
+**What we changed.** We ask these questions of our own primary CLI, account by account, write the
+answers down, and where an answer does not fit what our taxonomy assumes, we change the plan or
+record a deliberate decision. We ask
+them again after every plan change.
 
 ## Fan-out: one finds, one checks, one proves
 
@@ -187,6 +291,9 @@ not taken from documentation.
     allowlist, follow the `realpath`, and require owner ∈ {you, root} and not
     world-writable, for the launcher **and** its interpreter. An interpreter
     installed by a different user account gets rejected. That is correct.
+12. **A deny-list in a sandbox profile cannot be complete:** configuration
+    can pull in more paths. Harden at the call site as well and test
+    legitimate work too.
 
 ## Retention
 
@@ -221,6 +328,7 @@ blocks unless the caller explicitly overrides, and the override is logged.
 | Confidential prompt sent to an engine without a contract | taxonomy gate before spawn; missing/broken taxonomy blocks |
 | Gate script errors and is read as "allowed" | only an exact positive answer counts (lesson 3) |
 | Engine reads files outside its lane | per-engine sandbox + bait test **with** positive control |
+| Sandbox deny-list misses a path that configuration pulls in | harden at the call site as well; test legitimate work too (lesson 12) |
 | Parent secrets leak into the engine | env built from an allowlist, never copied |
 | Fake engine binary planted earlier in `PATH` | fixed search path, realpath, owner + mode check → exit 6 |
 | Timeout kills only the leader; a grandchild holds the pipe and the run hangs | kill the **process group**; selftest checks wall time, not just "child gone" |
@@ -232,6 +340,13 @@ blocks unless the caller explicitly overrides, and the override is logged.
 | Plaintext kept forever / pruned early | retention in code; replay flags early pruning |
 | Two engines agree and both are wrong | roles: find / check / prove; verifier on all Class-A claims |
 | Broker starts "deciding" | no synthesis in the broker. The conductor writes the answer |
+| Confidential run on the engine in between, and nobody said whether it holds personal data | statement required; without it the run does not start; logged |
+| Confidential question leaks to the open web through a search tool | network-free by construction, or a no-network policy the broker sets itself; external engines never get confidential; a policy an engine cannot apply is refused |
+| A network-free engine invents sources, or "completes" without a result | check sources and completeness independently of technical success |
+| The engine in between ends up as the only reviewer | it is used only next to an engine we already trust, never alone |
+| Routing puts confidential material on an account without the contract | the class overrules any routing; a conflict is refused, not moved |
+| A tool outside the broker trusts an account answer | the answer does not judge the content: the tool keeps its own guard; unclear class → it does not start and reports back |
+| Primary CLI on a plan nobody checked while the taxonomy assumes a contract | the contract questions per account, with date and decider written down |
 
 ## Minimal setup steps
 
@@ -250,8 +365,15 @@ blocks unless the caller explicitly overrides, and the override is logged.
    broker into a scheduled job.
 7. **For decisions that matter, use fan-out with roles** and let the
    conductor synthesize. Then run the verifier from chapter 08.
+8. **If one engine sits between in-house and external**, keep the taxonomy
+   binary and put that engine's conditions into the broker code: a required
+   personal-data statement, no network for confidential set by the broker,
+   the empty lane only.
+9. **Answer the contract questions for your primary CLI**, account by
+   account, and again after every plan change.
 
 The pocket reference (`scripts/broker-pocket.py`, Python ≥ 3.9, stdlib only)
 implements guarantees 1–3, the class gate and `replay`, and its selftest
 uses only local test doubles. It is about 400 lines you can read in one sitting. It has no sandbox profiles, quota caps,
-fan-out or retention. Those are the parts you build for your own machines.
+fan-out or retention, and none of the conditions for an engine between in-house and external or the
+account rules. Those are the parts you build for your own machines.

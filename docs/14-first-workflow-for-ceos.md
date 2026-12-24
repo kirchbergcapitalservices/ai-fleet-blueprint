@@ -36,7 +36,7 @@ the sign-off note asks about it explicitly.
 
 > **The rule you can copy:** A promise in my name needs a source where I made it; without one, write it as a proposal or leave it out, and ask me.
 
-## 3 · The calendar decides who was in the room — not the transcript, not a first name
+## 3 · The calendar decides who was invited — not the transcript, not a first name
 
 **What went wrong.** A follow-up draft was written without checking who had attended, and
 reported a participant's own conversation back to them. Meeting records also contained incorrect
@@ -47,7 +47,10 @@ elsewhere. A first name was linked to the wrong known person; it was caught duri
 and not taken over.
 
 **What we changed.** The participant list is now a step that does not continue without an answer.
-The calendar is authoritative; the app's list is a quick hint. Every capture starts with this
+The calendar is authoritative for who was invited; the app's list is a quick hint. Who actually took
+part is checked against the meeting itself: more voices in the recording than invitees means the
+list is incomplete, and a silent invitee may still have listened — so "invited" is never written
+as "attended". Every capture starts with this
 block, and an empty field is not allowed:
 
 ```text
@@ -64,7 +67,7 @@ who were there get "on what we discussed …", never a report of their own meeti
 derived from an email address, and the calendar's display name is no proof of spelling. A name the
 app linked is trusted only if the person fits the call's context.
 
-> **The rule you can copy:** Take the participant list from my calendar, not from the note-taker or a first name; write "participant list unconfirmed" when there is no entry, and never report a meeting back to someone who was in it.
+> **The rule you can copy:** Take the list of invitees from my calendar, not from the note-taker or a first name; mark attendance as unconfirmed unless the meeting itself shows it; write "participant list unconfirmed" when there is no entry, and never report a meeting back to someone who was in it.
 
 ## 4 · One contact, two matters, two checks
 

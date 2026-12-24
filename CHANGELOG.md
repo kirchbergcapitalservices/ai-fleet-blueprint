@@ -8,7 +8,7 @@ principle; operational details of our own setup stay out on purpose.
 ### New
 
 - **docs/14 — What a CEO learns from running agents on their own mail and meetings.** Seven
-  lessons (sendable drafts, only promises actually made, the calendar decides who was in the room,
+  lessons (sendable drafts, only promises actually made, the calendar decides who was invited,
   one contact in two matters, measure instead of estimate, sessions end but knowledge does not,
   instructions age), each with a rule to copy. **Template:** first-workflow checklist.
 
